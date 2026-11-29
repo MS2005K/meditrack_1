@@ -1,0 +1,40 @@
+{
+  "name": "meditrack-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file=.env.local src/server.ts",
+    "dev:cloud": "tsx --env-file=.env.cloud src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx scripts/setupTestDb.ts && vitest run",
+    "db:migrate": "tsx --env-file=.env.cloud scripts/dbTool.ts migrate",
+    "db:verify": "tsx --env-file=.env.cloud scripts/dbTool.ts verify",
+    "db:migrate:local": "tsx --env-file=.env.local scripts/dbTool.ts migrate",
+    "db:verify:local": "tsx --env-file=.env.local scripts/dbTool.ts verify"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "firebase-admin": "^13.0.2",
+    "helmet": "^8.0.0",
+    "mysql2": "^3.12.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.5",
+    "@types/supertest": "^6.0.2",
+    "supertest": "^7.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
