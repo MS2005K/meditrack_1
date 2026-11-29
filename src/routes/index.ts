@@ -2,12 +2,14 @@ import { Router, type RequestHandler } from 'express';
 import type { Db } from '../config/db.js';
 import { aiController } from '../controllers/aiController.js';
 import { deviceController } from '../controllers/deviceController.js';
+import { doseController } from '../controllers/doseController.js';
 import { notificationController } from '../controllers/notificationController.js';
 import { resourceController } from '../controllers/resourceController.js';
 import { userController } from '../controllers/userController.js';
 import { authenticate, requireUser } from '../middleware/auth.js';
 import { ChatRepository } from '../repositories/chatRepository.js';
 import { DeviceRepository } from '../repositories/deviceRepository.js';
+import { DoseRepository } from '../repositories/doseRepository.js';
 import { NotificationRepository } from '../repositories/notificationRepository.js';
 import { ResourceRepository } from '../repositories/resourceRepository.js';
 import { UserRepository } from '../repositories/userRepository.js';
@@ -73,6 +75,11 @@ export function buildRouter(db: Db, provider: AuthProvider, extras: Extras): Rou
   router.post('/api/ai/chat', auth, owner, extras.aiLimiter, ac.chat);
   router.get('/api/ai/history', auth, owner, ac.history);
   router.delete('/api/ai/history', auth, owner, ac.clear);
+
+  const dose = doseController(new DoseRepository(db));
+  router.get('/api/doses', auth, owner, dose.list);
+  router.put('/api/doses', auth, owner, dose.mark);
+  router.delete('/api/doses/:id', auth, owner, dose.undo);
 
   for (const def of resources) {
     const h = resourceController(db, def, new ResourceRepository(db, def));

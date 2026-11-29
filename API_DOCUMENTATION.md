@@ -12,11 +12,20 @@ Response envelope: `{ "success": bool, "message": str, "data": any }`; errors ad
 | GET/POST | /api/medicines | token+profile | list (`?limit&offset`, default 200, max 500) / create |
 | GET/PUT/DELETE | /api/medicines/:id | token+profile | PUT = full replace |
 | same 5 routes | /api/reminders, /api/appointments, /api/health-records | | |
+| GET | /api/doses?from=&to= | token+profile | taken/skipped marks in a date range (max 62 days) |
+| PUT | /api/doses | token+profile | mark one dose slot `{medicine_id, date, time, status(taken|skipped)}`; idempotent (same slot is replaced) |
+| DELETE | /api/doses/:id | token+profile | undo a mark |
+| POST/DELETE | /api/devices, /api/devices/:token | token+profile | register / remove this phone's FCM token |
+| GET/POST/DELETE | /api/notifications (+ `/test`, `/read-all`, `/:id/read`) | token+profile | notification inbox and push test |
+| GET/PUT | /api/notification-preferences | token+profile | the four notification switches |
+| POST | /api/ai/chat | token+profile | healthcare-only Gemini chat `{message}` -> `{reply, emergency}` |
+| GET/DELETE | /api/ai/history | token+profile | stored conversation |
 
 ## Bodies (snake_case)
 - medicine: `name, dosage, form(Tablet|Capsule|Syrup|Injection|Drops|Other), instructions?, start_date(YYYY-MM-DD), end_date?, notes?`
 - reminder: `medicine_id, time("HH:mm"), days([1..7], 1=Mon), enabled`
 - appointment: `doctor_name, specialty?, location?, scheduled_at(ISO UTC), notes?, status(upcoming|completed|cancelled)`
+- dose log: `medicine_id, date(YYYY-MM-DD, user's local day), time("HH:mm", "00:00" when the medicine has no times), status(taken|skipped)`. A past dose with no row is shown as *missed* by the app (derived, not stored).
 - health record: `title, record_type(Lab report|Prescription|Vaccination|Doctor note|Other), record_date, provider?, notes?`
 
 ## Status codes

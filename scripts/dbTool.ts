@@ -10,7 +10,7 @@ const env = loadEnv();
 const cmd = process.argv[2];
 const ca = resolveCa(env);
 const EXPECTED = [
-  'appointments', 'chat_messages', 'fcm_tokens', 'health_records', 'medication_reminders',
+  'appointments', 'chat_messages', 'dose_logs', 'fcm_tokens', 'health_records', 'medication_reminders',
   'medicines', 'notification_preferences', 'notifications', 'users',
 ];
 
@@ -43,10 +43,10 @@ try {
   console.log(`Server version : ${v.v}`);
   console.log(`Charset        : ${c.cs}`);
   console.log(`TLS verified   : ${ca ? 'yes (CA supplied)' : 'NO - set DB_SSL_CA for Aiven'}`);
-  console.log(`Tables (${tables.length}/9)  : ${tables.join(', ')}`);
-  console.log(`Foreign keys   : ${fk[0]!.n} (expected 9)`);
-  console.log(missing.length || fk[0]!.n !== 9 ? `PROBLEM: missing ${missing.join(', ') || 'none'}` : 'RESULT: OK');
-  process.exitCode = missing.length || fk[0]!.n !== 9 ? 1 : 0;
+  console.log(`Tables (${tables.length}/10)  : ${tables.join(', ')}`);
+  console.log(`Foreign keys   : ${fk[0]!.n} (expected 11)`);
+  console.log(missing.length || fk[0]!.n !== 11 ? `PROBLEM: missing ${missing.join(', ') || 'none'}` : 'RESULT: OK');
+  process.exitCode = missing.length || fk[0]!.n !== 11 ? 1 : 0;
 } finally {
   await conn.end();
 }
