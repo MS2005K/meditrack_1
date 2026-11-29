@@ -16,4 +16,7 @@ await build({
 // Guarantees Node treats dist/*.js as ES modules whatever the parent package.json says.
 mkdirSync('dist', { recursive: true });
 writeFileSync('dist/package.json', '{"type":"module"}\n');
+// Vercel (no framework) expects an output folder; the API itself is the api/ function.
+mkdirSync('public', { recursive: true });
+writeFileSync('public/.keep', 'API only - see /health\n');
 console.log('Build OK -> dist/');
