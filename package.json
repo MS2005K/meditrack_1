@@ -16,7 +16,9 @@
     "db:migrate": "tsx --env-file=.env.cloud scripts/dbTool.ts migrate",
     "db:verify": "tsx --env-file=.env.cloud scripts/dbTool.ts verify",
     "db:migrate:local": "tsx --env-file=.env.local scripts/dbTool.ts migrate",
-    "db:verify:local": "tsx --env-file=.env.local scripts/dbTool.ts verify"
+    "db:verify:local": "tsx --env-file=.env.local scripts/dbTool.ts verify",
+    "dev:faketest": "tsx --env-file=.env.test scripts/devFakeAuthServer.ts",
+    "api:test": "newman run ../postman/MediTrack.postman_collection.json -e ../postman/MediTrack.Local.postman_environment.json"
   },
   "dependencies": {
     "cors": "^2.8.5",
