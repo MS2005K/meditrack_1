@@ -29,7 +29,7 @@ const B = { Authorization: 'Bearer tok-userB' };
 const med = { name: 'Paracetamol', dosage: '500mg', form: 'Tablet', start_date: '2026-01-01' };
 
 beforeEach(async () => {
-  for (const t of ['medication_reminders', 'medicines', 'appointments', 'health_records', 'notification_preferences', 'users']) {
+  for (const t of ['medication_reminders', 'medicines', 'appointments', 'record_images', 'health_records', 'notification_preferences', 'users']) {
     await db.query(`DELETE FROM ${t}`);
   }
   deleted.length = 0;
@@ -167,11 +167,13 @@ describe('appointments and health records', () => {
   it('appointment stores UTC and round-trips', async () => {
     await sync(A);
     const at = '2026-12-01T09:30:00.000Z';
-    const c = await request(app).post('/api/appointments').set(A).send({ doctor_name: 'Dr X', scheduled_at: at });
+    const c = await request(app).post('/api/appointments').set(A).send({ doctor_name: 'Dr X', scheduled_at: at, location: 'City Clinic' });
     expect(c.status).toBe(201);
     expect(c.body.data.scheduled_at).toBe(at);
     expect(c.body.data.status).toBe('upcoming');
-    expect((await request(app).post('/api/appointments').set(A).send({ doctor_name: 'Dr X', scheduled_at: 'tomorrow' })).status).toBe(400);
+    expect((await request(app).post('/api/appointments').set(A).send({ doctor_name: 'Dr X', scheduled_at: 'tomorrow', location: 'City Clinic' })).status).toBe(400);
+    expect((await request(app).post('/api/appointments').set(A).send({ doctor_name: 'Dr X', scheduled_at: at })).status).toBe(400);
+    expect((await request(app).post('/api/appointments').set(A).send({ doctor_name: 'Dr X', scheduled_at: at, location: '  ' })).status).toBe(400);
   });
   it('health record CRUD and isolation', async () => {
     await sync(A); await sync(B);
@@ -180,5 +182,38 @@ describe('appointments and health records', () => {
     expect((await request(app).get('/api/health-records').set(B)).body.data).toHaveLength(0);
     expect((await request(app).delete(`/api/health-records/${id}`).set(B)).status).toBe(404);
     expect((await request(app).post('/api/health-records').set(A).send({ ...rec, record_type: 'X' })).status).toBe(400);
+  });
+});
+
+describe('record photos', () => {
+  const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(32, 1)]);
+  const rec = { title: 'X-ray', record_type: 'Lab report', record_date: '2026-02-02' };
+  const mk = async () => (await request(app).post('/api/health-records').set(A).send(rec)).body.data.id as number;
+  it('upload, flag, fetch, isolation, delete', async () => {
+    await sync(A); await sync(B);
+    const id = await mk();
+    expect((await request(app).get(`/api/health-records/${id}`).set(A)).body.data.has_image).toBe(false);
+    const put = await request(app).put(`/api/health-records/${id}/image`).set(A).set('Content-Type', 'image/png').send(png);
+    expect(put.status).toBe(200);
+    expect((await request(app).get(`/api/health-records/${id}`).set(A)).body.data.has_image).toBe(true);
+    const got = await request(app).get(`/api/health-records/${id}/image`).set(A).buffer(true).parse((r, cb) => {
+      const c: Buffer[] = []; r.on('data', (d: Buffer) => c.push(d)); r.on('end', () => cb(null, Buffer.concat(c)));
+    });
+    expect(got.status).toBe(200);
+    expect(got.headers['content-type']).toBe('image/png');
+    expect((got.body as Buffer).equals(png)).toBe(true);
+    expect((await request(app).get(`/api/health-records/${id}/image`).set(B)).status).toBe(404);
+    expect((await request(app).put(`/api/health-records/${id}/image`).set(B).set('Content-Type', 'image/png').send(png)).status).toBe(404);
+    expect((await request(app).delete(`/api/health-records/${id}/image`).set(A)).status).toBe(200);
+    expect((await request(app).get(`/api/health-records/${id}/image`).set(A)).status).toBe(404);
+  });
+  it('rejects fake, empty, wrong-type and oversized files', async () => {
+    await sync(A);
+    const id = await mk();
+    const put = (type: string, body: Buffer) => request(app).put(`/api/health-records/${id}/image`).set(A).set('Content-Type', type).send(body);
+    expect((await put('image/png', Buffer.from('not an image at all'))).status).toBe(400);
+    expect((await put('image/jpeg', png)).status).toBe(400);
+    expect((await put('image/png', Buffer.alloc(0))).status).toBe(400);
+    expect((await put('image/png', Buffer.concat([png, Buffer.alloc(3 * 1024 * 1024)]))).status).toBe(413);
   });
 });

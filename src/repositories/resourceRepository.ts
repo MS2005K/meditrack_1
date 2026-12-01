@@ -9,10 +9,14 @@ export class ResourceRepository {
     private readonly def: ResourceDef,
   ) {}
 
+  private get select(): string {
+    return this.def.extraSelect ? `SELECT *, ${this.def.extraSelect} FROM` : 'SELECT * FROM';
+  }
+
   async list(userId: number, limit: number, offset: number): Promise<Row[]> {
     // limit/offset are zod-validated integers, so inlining them is safe.
     const [rows] = await this.db.execute<RowDataPacket[]>(
-      `SELECT * FROM ${this.def.table} WHERE user_id = ? ORDER BY ${this.def.orderBy} LIMIT ${limit} OFFSET ${offset}`,
+      `${this.select} ${this.def.table} WHERE user_id = ? ORDER BY ${this.def.orderBy} LIMIT ${limit} OFFSET ${offset}`,
       [userId],
     );
     return rows.map((r) => this.def.fromRow(r));
@@ -20,7 +24,7 @@ export class ResourceRepository {
 
   async get(userId: number, id: number): Promise<Row | null> {
     const [rows] = await this.db.execute<RowDataPacket[]>(
-      `SELECT * FROM ${this.def.table} WHERE id = ? AND user_id = ?`,
+      `${this.select} ${this.def.table} WHERE id = ? AND user_id = ?`,
       [id, userId],
     );
     return rows[0] ? this.def.fromRow(rows[0]) : null;

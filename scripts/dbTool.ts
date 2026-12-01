@@ -11,7 +11,7 @@ const cmd = process.argv[2];
 const ca = resolveCa(env);
 const EXPECTED = [
   'appointments', 'chat_messages', 'dose_logs', 'fcm_tokens', 'health_records', 'medication_reminders',
-  'medicines', 'notification_preferences', 'notifications', 'users',
+  'medicines', 'notification_preferences', 'notifications', 'record_images', 'users',
 ];
 
 const conn = await mysql.createConnection({

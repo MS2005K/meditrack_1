@@ -15,6 +15,10 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     res.status(400).json({ success: false, message: 'Malformed JSON body', code: 'BAD_REQUEST' });
     return;
   }
+  if ((err as { type?: string }).type === 'entity.too.large') {
+    res.status(413).json({ success: false, message: 'Payload too large', code: 'PAYLOAD_TOO_LARGE' });
+    return;
+  }
   if (process.env.NODE_ENV !== 'test') console.error('Unhandled error:', (err as Error).message);
   res.status(500).json({ success: false, message: 'Internal server error', code: 'INTERNAL_ERROR' });
 };

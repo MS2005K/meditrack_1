@@ -1,8 +1,9 @@
-import { Router, type RequestHandler } from 'express';
+import express, { Router, type RequestHandler } from 'express';
 import type { Db } from '../config/db.js';
 import { aiController } from '../controllers/aiController.js';
 import { deviceController } from '../controllers/deviceController.js';
 import { doseController } from '../controllers/doseController.js';
+import { IMAGE_TYPES, recordImageController } from '../controllers/recordImageController.js';
 import { notificationController } from '../controllers/notificationController.js';
 import { resourceController } from '../controllers/resourceController.js';
 import { userController } from '../controllers/userController.js';
@@ -11,6 +12,7 @@ import { ChatRepository } from '../repositories/chatRepository.js';
 import { DeviceRepository } from '../repositories/deviceRepository.js';
 import { DoseRepository } from '../repositories/doseRepository.js';
 import { NotificationRepository } from '../repositories/notificationRepository.js';
+import { RecordImageRepository } from '../repositories/recordImageRepository.js';
 import { ResourceRepository } from '../repositories/resourceRepository.js';
 import { UserRepository } from '../repositories/userRepository.js';
 import { appointments } from '../resources/appointments.js';
@@ -80,6 +82,13 @@ export function buildRouter(db: Db, provider: AuthProvider, extras: Extras): Rou
   router.get('/api/doses', auth, owner, dose.list);
   router.put('/api/doses', auth, owner, dose.mark);
   router.delete('/api/doses/:id', auth, owner, dose.undo);
+
+  // Record photos: raw bytes (the phone compresses them first), 2 MB cap, own body parser.
+  const images = recordImageController(new RecordImageRepository(db));
+  const rawImage = express.raw({ type: IMAGE_TYPES, limit: '2mb' });
+  router.put('/api/health-records/:id/image', auth, owner, rawImage, images.put);
+  router.get('/api/health-records/:id/image', auth, owner, images.get);
+  router.delete('/api/health-records/:id/image', auth, owner, images.remove);
 
   for (const def of resources) {
     const h = resourceController(db, def, new ResourceRepository(db, def));

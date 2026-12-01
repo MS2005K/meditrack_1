@@ -17,6 +17,7 @@ export const healthRecords: ResourceDef<typeof schema> = {
   schema,
   columns: ['title', 'record_type', 'record_date', 'provider', 'notes'],
   orderBy: 'record_date DESC, id DESC',
+  extraSelect: 'EXISTS(SELECT 1 FROM record_images ri WHERE ri.record_id = health_records.id) AS has_image',
   toRow: (b) => ({ ...b, provider: b.provider ?? null, notes: b.notes ?? null }),
   fromRow: (r) => ({
     id: num(r.id),
@@ -25,6 +26,7 @@ export const healthRecords: ResourceDef<typeof schema> = {
     record_date: str(r.record_date),
     provider: str(r.provider),
     notes: str(r.notes),
+    has_image: Number(r.has_image) === 1,
     created_at: iso(r.created_at),
     updated_at: iso(r.updated_at),
   }),

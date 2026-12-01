@@ -11,6 +11,8 @@ export interface ResourceDef<S extends z.ZodTypeAny = z.ZodTypeAny> {
   /** Writable columns, in order. */
   columns: string[];
   orderBy: string;
+  /** Optional computed column(s) appended to SELECT, e.g. `EXISTS(...) AS has_image`. */
+  extraSelect?: string;
   toRow(body: z.infer<S>): Row;
   fromRow(row: Row): Row;
   /** Optional ownership/reference checks before insert/update. */
