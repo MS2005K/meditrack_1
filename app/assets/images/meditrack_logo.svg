@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 170" width="320" height="170">
+  <!-- Design-tool master logo (symbol + wordmark + tagline).
+       The app renders meditrack_icon.svg plus a Text widget (see AppLogo),
+       because flutter_svg does not render <text>. -->
+  <defs>
+    <linearGradient id="heart" x1="12" y1="8" x2="88" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2F8BE6"/>
+      <stop offset="0.6" stop-color="#1976D2"/>
+      <stop offset="1" stop-color="#0D5CB0"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="20" y1="10" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00A896" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#00A896" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(110 0)">
+    <path d="M50 90C20 68 7 50 7 33C7 18 19 8 32 8C40 8 46 12 50 18C54 12 60 8 68 8C81 8 93 18 93 33C93 50 80 68 50 90Z" fill="url(#heart)"/>
+    <path d="M50 90C20 68 7 50 7 33C7 18 19 8 32 8C40 8 46 12 50 18C54 12 60 8 68 8C81 8 93 18 93 33C93 50 80 68 50 90Z" fill="url(#shine)"/>
+    <path d="M17 47H36L42 34L50 62L58 28L65 47H83" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="160" y="140" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-size="40" font-weight="800" fill="#1976D2">MediTrack</text>
+  <text x="160" y="162" text-anchor="middle" font-family="Roboto, Arial, sans-serif" font-size="14" fill="#172B4D">Your Health, Our Priority</text>
+</svg>
