@@ -3,6 +3,7 @@ import '../models/notification_item.dart';
 
 abstract interface class NotificationRepository {
   Future<List<NotificationItem>> list();
+  Future<void> record(String title, String body, String category);
   Future<void> markRead(int id);
   Future<void> markAllRead();
   Future<void> clearAll();
@@ -18,6 +19,12 @@ class ApiNotificationRepository implements NotificationRepository {
   Future<List<NotificationItem>> list() async {
     final data = await _client.get('/api/notifications', query: const {'limit': '100'}) as List;
     return data.map((e) => NotificationItem.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  @override
+  Future<void> record(String title, String body, String category) async {
+    await _client.post('/api/notifications',
+        body: {'title': title, 'body': body, 'category': category});
   }
 
   @override

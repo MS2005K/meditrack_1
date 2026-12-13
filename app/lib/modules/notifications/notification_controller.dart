@@ -53,6 +53,17 @@ class NotificationController extends GetxController with SessionAware {
     }
   }
 
+  /// Saves an alarm that fired on this phone so it also shows in the list.
+  /// The server keeps one copy per day, so calling twice is harmless.
+  Future<void> record(String title, String body, {String category = 'reminder'}) async {
+    try {
+      await _repository.record(title, body, category);
+      await load();
+    } on Object {
+      // History is a convenience; never bother the user if it fails.
+    }
+  }
+
   Future<void> markRead(int id) => _mutate(() => _repository.markRead(id));
 
   Future<void> markAllRead() => _mutate(_repository.markAllRead);
