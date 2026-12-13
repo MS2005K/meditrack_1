@@ -97,7 +97,12 @@ class LocalNotifier {
   /// Asks for the Android 13+ notification permission. Returns true if granted.
   Future<bool> requestPermission() async {
     await init();
-    return await _android?.requestNotificationsPermission() ?? false;
+    final granted = await _android?.requestNotificationsPermission() ?? false;
+    // Without this, Android 12+ delays alarms by many minutes (or skips them).
+    if (!(await _android?.canScheduleExactNotifications() ?? true)) {
+      await _android?.requestExactAlarmsPermission();
+    }
+    return granted;
   }
 
   Future<void> show(int id, String title, String body) async {
@@ -112,17 +117,27 @@ class LocalNotifier {
     final mode = (await _android?.canScheduleExactNotifications() ?? false)
         ? AndroidScheduleMode.exactAllowWhileIdle
         : AndroidScheduleMode.inexactAllowWhileIdle;
+    Future<void> schedule(PlannedAlarm a, AndroidScheduleMode m) => _plugin.zonedSchedule(
+          a.id,
+          a.title,
+          a.body,
+          tz.TZDateTime.from(a.at, tz.local),
+          a.doseActions ? dose : _appointment,
+          payload: a.payload,
+          androidScheduleMode: m,
+          matchDateTimeComponents: a.weekly ? DateTimeComponents.dayOfWeekAndTime : null,
+        );
     for (final a in alarms) {
-      await _plugin.zonedSchedule(
-        a.id,
-        a.title,
-        a.body,
-        tz.TZDateTime.from(a.at, tz.local),
-        a.doseActions ? dose : _appointment,
-        payload: a.payload,
-        androidScheduleMode: mode,
-        matchDateTimeComponents: a.weekly ? DateTimeComponents.dayOfWeekAndTime : null,
-      );
+      try {
+        await schedule(a, mode);
+      } on Object {
+        // Exact alarms refused: fall back so the reminder is still scheduled.
+        try {
+          await schedule(a, AndroidScheduleMode.inexactAllowWhileIdle);
+        } on Object {
+          // One bad alarm must not stop the others.
+        }
+      }
     }
   }
 

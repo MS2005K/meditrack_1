@@ -13,6 +13,7 @@ import '../../widgets/app_card.dart';
 import '../../widgets/app_snack.dart';
 import '../../widgets/profile_widgets.dart';
 import '../shell/shell_controller.dart';
+import '../notifications/notification_controller.dart';
 import 'dose_controller.dart';
 import 'home_controller.dart';
 
@@ -62,8 +63,13 @@ class _TodayMedicinesState extends State<TodayMedicines> {
       final parts = time.split(':');
       final at = DateTime(now.year, now.month, now.day, int.parse(parts[0]), int.parse(parts[1]));
       final late = now.difference(at);
-      if (late.isNegative || late > const Duration(minutes: 5)) continue;
+      if (late.isNegative) continue;
       _announced.add(key);
+      // Alarm time has passed: keep it in the Notifications list (even if the
+      // phone fired it while the app was closed).
+      Get.find<NotificationController>().record(
+          'Time for ${d.medicine.name}', '${d.medicine.dosage} at $time');
+      if (late > const Duration(minutes: 5)) continue;
       AppSnack.banner(
         'Time to take ${d.medicine.name}',
         '${d.medicine.dosage} at $time. Tap to mark it taken.',
