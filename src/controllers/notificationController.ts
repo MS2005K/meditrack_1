@@ -12,11 +12,21 @@ const prefsBody = z.object({
   push: z.boolean(),
 });
 
+const createBody = z.object({
+  title: z.string().trim().min(1).max(150),
+  body: z.string().trim().min(1).max(500),
+  category: z.enum(['reminder', 'appointment', 'tip', 'system']).default('reminder'),
+});
+
 export function notificationController(repo: NotificationRepository, notifier: Notifier) {
   return {
     list: asyncHandler(async (req, res) => {
       const { limit, offset } = parseOrThrow(pagination, req.query);
       ok(res, await repo.list(req.userId!, limit, offset));
+    }),
+    create: asyncHandler(async (req, res) => {
+      const b = parseOrThrow(createBody, req.body);
+      ok(res, await repo.addOncePerDay(req.userId!, b.title, b.body, b.category), 'Notification saved');
     }),
     markRead: asyncHandler(async (req, res) => {
       const id = parseOrThrow(idParam, req.params.id);

@@ -67,6 +67,7 @@ export function buildRouter(db: Db, provider: AuthProvider, extras: Extras): Rou
   router.delete('/api/devices/:token', auth, owner, dc.unregister);
 
   router.get('/api/notifications', auth, owner, nc.list);
+  router.post('/api/notifications', auth, owner, nc.create);
   router.post('/api/notifications/test', auth, owner, nc.sendTest);
   router.post('/api/notifications/read-all', auth, owner, nc.markAllRead);
   router.delete('/api/notifications', auth, owner, nc.clearAll);
