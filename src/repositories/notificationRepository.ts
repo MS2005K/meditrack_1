@@ -39,6 +39,16 @@ export class NotificationRepository {
     return res.insertId;
   }
 
+  /** Saves an on-device alarm to the history once per day (same text = same alert). */
+  async addOncePerDay(userId: number, title: string, body: string, category: Category) {
+    const [rows] = await this.db.execute<RowDataPacket[]>(
+      'SELECT id FROM notifications WHERE user_id = ? AND title = ? AND body = ? AND DATE(created_at) = CURDATE() LIMIT 1',
+      [userId, title, body],
+    );
+    if (rows.length > 0) return { id: num(rows[0]!.id), created: false };
+    return { id: await this.add(userId, title, body, category), created: true };
+  }
+
   async markRead(userId: number, id: number): Promise<boolean> {
     await this.db.execute('UPDATE notifications SET is_read = 1 WHERE id = ? AND user_id = ?', [id, userId]);
     const [rows] = await this.db.execute<RowDataPacket[]>('SELECT id FROM notifications WHERE id = ? AND user_id = ?', [id, userId]);
